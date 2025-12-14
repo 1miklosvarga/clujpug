@@ -9,11 +9,63 @@ function initMapElementToCluj() {
     addPaddingDivToMap(map, 0, google.maps.ControlPosition.TOP_LEFT)
     addPaddingDivToMap(map, 0, google.maps.ControlPosition.TOP_RIGHT)
 
+    addSearchControlToMap(map);
+
     var pugMap = getMapTiles(getPugTileUrl);
 
     map.overlayMapTypes.insertAt(0, pugMap);
 
     addSlideControlToMap(map, pugMap, google.maps.ControlPosition.BOTTOM_CENTER);
+}
+
+function addSearchControlToMap(map) {
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = 'Căutare străzi sau adrese...';
+
+    // Styling to match Google Maps controls
+    input.style.backgroundColor = '#fff';
+    input.style.fontFamily = 'Roboto';
+    input.style.fontSize = '15px';
+    input.style.fontWeight = '300';
+    input.style.marginLeft = '12px';
+    input.style.padding = '0 11px 0 13px';
+    input.style.textOverflow = 'ellipsis';
+    input.style.width = '300px';
+    input.style.height = '40px';
+    input.style.border = '1px solid transparent';
+    input.style.borderRadius = '2px';
+    input.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.3)';
+    input.style.marginTop = '10px';
+
+    map.controls[google.maps.ControlPosition.LEFT_TOP].push(input);
+
+    var options = {
+        bounds: new google.maps.LatLngBounds(
+            new google.maps.LatLng(46.7, 23.5),
+            new google.maps.LatLng(46.8, 23.7)
+        ),
+        componentRestrictions: { country: 'ro' },
+        fields: ['geometry', 'name'],
+        strictBounds: true
+    };
+
+    var autocomplete = new google.maps.places.Autocomplete(input, options);
+    autocomplete.bindTo('bounds', map);
+
+    autocomplete.addListener('place_changed', function () {
+        var place = autocomplete.getPlace();
+        if (!place.geometry) {
+            return;
+        }
+
+        if (place.geometry.viewport) {
+            map.fitBounds(place.geometry.viewport);
+        } else {
+            map.setCenter(place.geometry.location);
+            map.setZoom(17);
+        }
+    });
 }
 
 function getMapCenteredOnCluj() {
